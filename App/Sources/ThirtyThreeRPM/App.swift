@@ -86,6 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         let desktop = DesktopWindowController(store: store, settings: settings, runtime: sceneRuntime, history: history)
+        desktop.playSpotify = { [weak self] uri in self?.spotify.play(uri: uri) }
         desktop.update()
         desktopWindow = desktop
     }

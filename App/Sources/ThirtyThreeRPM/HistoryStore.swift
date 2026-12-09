@@ -11,9 +11,11 @@ struct HistoryEntry: Codable, Identifiable, Equatable {
     var playedAt: Date
     var hasArtwork: Bool
     var videoId: String?
+    var spotifyURI: String?
 
     func isSameSong(as track: Track) -> Bool {
         if let videoId, let other = track.videoId { return videoId == other }
+        if let spotifyURI, let other = track.spotifyURI { return spotifyURI == other }
         return title == track.title && artist == track.artist
     }
 }
@@ -69,7 +71,7 @@ final class HistoryStore: ObservableObject {
         if let top = entries.first, top.isSameSong(as: track) { return }
 
         let entry = HistoryEntry(id: UUID(), title: track.title, artist: track.artist, album: track.album,
-                                 playedAt: Date(), hasArtwork: artwork != nil, videoId: track.videoId)
+                                 playedAt: Date(), hasArtwork: artwork != nil, videoId: track.videoId, spotifyURI: track.spotifyURI)
         if let artwork {
             let small = Self.downscaled(artwork, maxSide: 600)
             images[entry.id] = small
