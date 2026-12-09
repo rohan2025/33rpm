@@ -18,6 +18,7 @@ struct WelcomeView: View {
                     Text("Welcome to 33rpm").font(.title2.weight(.semibold))
                     Text("A record player on your desktop for whatever's playing in YouTube Music or Spotify.")
                         .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
 
