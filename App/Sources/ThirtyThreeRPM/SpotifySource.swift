@@ -47,11 +47,20 @@ final class SpotifySource {
     /// Plays a track by its `spotify:track:` URI, opening Spotify if needed.
     func play(uri: String) {
         guard uri.hasPrefix("spotify:"), !uri.contains("\"") else { return }
-        run("tell application \"Spotify\" to play track \"\(uri)\"")
+        // Spotify brings itself to the front on `play track`. Hiding it hands focus back to the previous app;
+        // macOS won't let a background app activate another one directly.
+        let wasFront = NSWorkspace.shared.frontmostApplication?.bundleIdentifier == Self.bundleID
+        run("tell application \"Spotify\" to play track \"\(uri)\"") {
+            guard !wasFront else { return }
+            NSRunningApplication.runningApplications(withBundleIdentifier: Self.bundleID).first?.hide()
+        }
     }
 
-    private func run(_ source: String) {
-        queue.async { _ = NSAppleScript(source: source)?.executeAndReturnError(nil) }
+    private func run(_ source: String, then done: (@MainActor () -> Void)? = nil) {
+        queue.async {
+            _ = NSAppleScript(source: source)?.executeAndReturnError(nil)
+            if let done { DispatchQueue.main.async { MainActor.assumeIsolated(done) } }
+        }
     }
 
     private func refresh() {
