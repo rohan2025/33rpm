@@ -200,7 +200,7 @@ off the wall into the crate. The crate keeps the last 20 and remembers them acro
 
 Hover over the crate to flip through: move left (newest) to right (oldest), or scroll. **Click** the raised
 sleeve to play that song in your YouTube Music tab (opened in Chrome if the extension isn't connected).
-Spotify sleeves play in Spotify, from their album, since Spotify doesn't tell 33rpm which playlist a song came from.
+Spotify sleeves play in Spotify (which comes to the front), from their album, since Spotify doesn't tell 33rpm which playlist a song came from.
 Sleeves saved before version 0.2 of the extension don't know their video, so clicking them opens a search instead.
 A replayed song goes back into the crate at the front, not twice.
 
