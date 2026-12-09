@@ -49,7 +49,7 @@ struct DebugNowPlayingView: View {
             }
             .buttonStyle(.borderless)
             .font(.title2)
-            .disabled(store.connection != .connected || store.track == nil)
+            .disabled(store.track == nil)
 
             Divider()
 

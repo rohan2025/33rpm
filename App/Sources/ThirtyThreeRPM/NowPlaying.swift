@@ -8,7 +8,8 @@ struct Track: Equatable, Codable {
     var artworkURL: URL?
     var artworkFallbackURL: URL?
     /// YouTube video ID, so the song can be played again from the crate.
-    var videoId: String?
+    var videoId: String? = nil
+    var spotifyURI: String? = nil
 }
 
 /// A song coming up next in YouTube Music's queue.
