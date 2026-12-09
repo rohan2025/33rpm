@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// First-run setup: install the Chrome extension, pair it, play something.
+/// First-run setup: for YouTube Music, install the Chrome extension and pair it; Spotify needs no setup.
 struct WelcomeView: View {
     @ObservedObject var store: NowPlayingStore
     let token: String
@@ -16,12 +16,16 @@ struct WelcomeView: View {
                     .frame(width: 56, height: 56)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Welcome to 33rpm").font(.title2.weight(.semibold))
-                    Text("A record player on your desktop for whatever's playing in YouTube Music.")
+                    Text("A record player on your desktop for whatever's playing in YouTube Music or Spotify.")
                         .foregroundStyle(.secondary)
                 }
             }
 
-            step(1, "Add the Chrome extension",
+            Text("Using Spotify? Skip to step 3. Allow 33rpm to control Spotify when macOS asks.")
+                .font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+
+            step(1, "Add the Chrome extension (YouTube Music)",
                  "Add 33rpm Bridge from the Chrome Web Store, then pin it from the puzzle-piece menu in Chrome's toolbar.") {
                 Button("Open in Chrome Web Store") { WelcomeView.openExtensionListing() }
             }
@@ -35,10 +39,10 @@ struct WelcomeView: View {
                 }
             }
 
-            step(3, "Play something on music.youtube.com",
+            step(3, "Play something on music.youtube.com or in Spotify",
                  "The turntable on your desktop picks it up within a second. Click the turntable to pause, the Up Next card or the crate to change songs.") {
-                Label(statusText, systemImage: store.connection == .connected ? "checkmark.circle.fill" : "circle.dotted")
-                    .foregroundStyle(store.connection == .connected ? .green : .secondary)
+                Label(statusText, systemImage: isReady ? "checkmark.circle.fill" : "circle.dotted")
+                    .foregroundStyle(isReady ? .green : .secondary)
             }
 
             Text("33rpm lives in the menu bar (the disc icon) and draws on your desktop, behind your windows.")
@@ -57,11 +61,14 @@ struct WelcomeView: View {
         .frame(width: 520)
     }
 
+    private var isReady: Bool { store.connection == .connected || store.track != nil }
+
     private var statusText: String {
-        switch store.connection {
+        if store.connection != .connected, let track = store.track { return "Playing · \(track.title)" }
+        return switch store.connection {
         case .connected: store.track.map { "Connected · \($0.title)" } ?? "Connected"
         case .failed(let reason): "Problem: \(reason)"
-        default: "Waiting for the extension…"
+        default: "Waiting for the extension or Spotify…"
         }
     }
 
