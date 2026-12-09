@@ -11,6 +11,7 @@ final class SleeveCrate {
         let title: String
         let artist: String
         var videoId: String? = nil
+        var spotifyURI: String? = nil
         static func == (a: Item, b: Item) -> Bool { a.id == b.id }
     }
 

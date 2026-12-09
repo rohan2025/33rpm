@@ -1,6 +1,6 @@
 # Privacy policy
 
-_Last updated: October 31, 2026_
+_Last updated: December 9, 2026_
 
 This policy covers **33rpm** (the macOS app), **33rpm Bridge** (the Chrome extension) and the 33rpm website.
 
@@ -8,6 +8,12 @@ This policy covers **33rpm** (the macOS app), **33rpm Bridge** (the Chrome exten
 
 While a YouTube Music tab is open, 33rpm Bridge reads what that tab is playing: the song title, artist, album art
 address, whether it is playing or paused, the position in the song, and the Up Next queue.
+
+## What the app reads from Spotify
+
+If the Spotify Mac app is running, 33rpm asks it (through macOS Automation, which you allow once) for the current
+song title, artist, album, album art address, the song's Spotify ID, whether it is playing, and the position in the
+song. It can send play/pause, next, previous and "play this song" back to Spotify. This stays on your Mac.
 
 ## Where it goes
 

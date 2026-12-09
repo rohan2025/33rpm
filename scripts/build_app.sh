@@ -45,6 +45,7 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
     <key>NSHighResolutionCapable</key>   <true/>
     <key>LSUIElement</key>               <true/>
     <key>CFBundleIconFile</key>          <string>AppIcon</string>
+    <key>NSAppleEventsUsageDescription</key><string>33rpm shows and controls what's playing in Spotify.</string>
 </dict>
 </plist>
 PLIST

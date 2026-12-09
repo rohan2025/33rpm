@@ -27,6 +27,8 @@ final class DesktopWindowController {
     private var screensAsleep = false
     private var sessionInactive = false
 
+    var playSpotify: ((String) -> Void)?
+
     init(store: NowPlayingStore, settings: AppSettings, runtime: SceneRuntime, history: HistoryStore) {
         self.store = store
         self.settings = settings
@@ -260,12 +262,17 @@ final class DesktopWindowController {
     private func historyItems() -> [SleeveCrate.Item] {
         history.entries.map {
             SleeveCrate.Item(id: $0.id, image: history.images[$0.id], title: $0.title, artist: $0.artist,
-                             videoId: $0.videoId)
+                             videoId: $0.videoId, spotifyURI: $0.spotifyURI)
         }
     }
 
-    /// Plays a crate sleeve: through the extension when connected, otherwise by opening it in Chrome.
+    /// Plays a crate sleeve: Spotify songs in Spotify; YouTube Music songs through the extension when connected,
+    /// otherwise by opening them in Chrome.
     private func play(_ item: SleeveCrate.Item) {
+        if let uri = item.spotifyURI {
+            playSpotify?(uri)
+            return
+        }
         if store.connection == .connected {
             store.play(videoId: item.videoId, title: item.title, artist: item.artist)
             return

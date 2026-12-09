@@ -36,6 +36,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let token = PairingToken.loadOrCreate()
 
     private var server: NowPlayingServer?
+    private let spotify = SpotifySource()
+
+    /// Where music can come from. The one that most recently started playing drives the turntable.
+    private enum Source { case browser, spotify }
+    private var active: Source?
+    private var latest: [Source: StateUpdate] = [:]
+    private var queues: [Source: [QueueItem]] = [:]
     private var desktopWindow: DesktopWindowController?
     private var debugWindow: NSWindow?
     private var settingsWindow: NSWindow?
@@ -60,9 +67,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let server = NowPlayingServer(token: token)
         server.onEvent = { [weak self] event in self?.handle(event) }
-        store.commandSink = { [weak server] command, extra in server?.send(command: command, extra: extra) }
+        store.commandSink = { [weak self] command, extra in
+            guard let self else { return }
+            switch self.active {
+            case .spotify: self.spotify.send(command)
+            case .browser, nil: self.server?.send(command: command, extra: extra)
+            }
+        }
         server.start()
         self.server = server
+        spotify.onUpdate = { [weak self] update in self?.receive(update, from: .spotify) }
+        spotify.start()
         history.record(from: store)
 
         if !UserDefaults.standard.bool(forKey: "didShowWelcome") {
@@ -71,6 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         let desktop = DesktopWindowController(store: store, settings: settings, runtime: sceneRuntime, history: history)
+        desktop.playSpotify = { [weak self] uri in self?.spotify.play(uri: uri) }
         desktop.update()
         desktopWindow = desktop
     }
@@ -152,13 +168,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             store.connection = .connected
         case .disconnected:
             store.connection = .waiting
-            store.setIdle()
+            receive(nil, from: .browser)
         case .state(let update):
-            store.apply(update)
+            receive(update, from: .browser)
         case .queue(let items):
-            store.setQueue(items)
+            queues[.browser] = items
+            if active == .browser { store.setQueue(items) }
         case .idle:
-            store.setIdle()
+            receive(nil, from: .browser)
         }
+    }
+
+    private func receive(_ update: StateUpdate?, from source: Source) {
+        latest[source] = update
+        if update == nil { queues[source] = nil }
+        if update?.isPlaying == true || active == nil {
+            active = update == nil ? nil : source
+        } else if active == source && update == nil {
+            let playing = latest.first { $0.value.isPlaying }
+            active = (playing ?? latest.first).map { $0.0 }
+        }
+        guard let active, let current = latest[active] else {
+            store.setIdle()
+            return
+        }
+        store.apply(current)
+        store.setQueue(queues[active] ?? [])
     }
 }

@@ -1,6 +1,6 @@
 # 33rpm
 
-An animated turntable on your Mac desktop that shows what's playing in YouTube Music (Chrome), live.
+An animated turntable on your Mac desktop that shows what's playing in YouTube Music (Chrome) or the Spotify app, live.
 Personal project: no App Store, no accounts, no analytics. Everything stays on `127.0.0.1`.
 
 **Website and download: https://rohan2025.github.io/33rpm/**
@@ -8,6 +8,8 @@ Personal project: no App Store, no accounts, no analytics. Everything stays on `
 ```
 music.youtube.com tab ──► Chrome extension (MV3) ──ws://127.0.0.1:33333──► 33rpm.app
    content.js               worker.js (WebSocket)    ◄── play/pause/next/prev ──
+
+Spotify.app ──────────── AppleScript + notifications ──────────────► 33rpm.app
 ```
 
 ![33rpm](launch/1-evening.jpg)
@@ -23,6 +25,10 @@ music.youtube.com tab ──► Chrome extension (MV3) ──ws://127.0.0.1:3333
    click the 33rpm Bridge icon in Chrome's toolbar, paste the token, **Save**.
 4. Play something on music.youtube.com.
 
+**Using Spotify?** Skip steps 2 and 3: play something in the Spotify Mac app and click **Allow** when macOS asks
+to let 33rpm control Spotify. If you clicked Don't Allow, turn it back on in
+**System Settings → Privacy & Security → Automation → 33rpm → Spotify**.
+
 33rpm has no window or Dock icon: it lives in the menu bar (the disc icon) and draws on your desktop, behind your
 windows. Opening it again from Applications or Spotlight brings the turntable back and shows the Setup Guide.
 
@@ -36,7 +42,7 @@ Launch copy and images live in `launch/`.
 
 - macOS 14 Sonoma or later (developed on macOS 26 Tahoe)
 - Xcode 15+ installed (full Xcode, not just Command Line Tools)
-- Google Chrome
+- Google Chrome (for YouTube Music) or the Spotify Mac app
 
 ## Build and run the app
 
@@ -90,6 +96,10 @@ Already-open YouTube Music tabs get the new content script automatically.
 - **The app** listens on `127.0.0.1:33333` only, rejects any WebSocket whose `Origin` isn't
   `chrome-extension://…`, and drops connections that don't send the right token within 5 seconds.
   When the socket closes (Chrome quit, tab closed) it goes idle.
+- **Spotify** needs no extension: the app listens for Spotify's `PlaybackStateChanged` notification and reads the
+  current track over AppleScript, polling every 5s while playing to catch seeks. It never launches Spotify.
+  Spotify doesn't expose its queue, so Up Next stays empty for Spotify.
+- If both play, whichever started most recently drives the turntable and gets the playback controls.
 
 ## Troubleshooting
 
@@ -98,6 +108,7 @@ Already-open YouTube Music tabs get the new content script automatically.
 - **"Server failed: Port 33333 …"**: another process has the port. `lsof -i :33333` to find it.
 - **Nothing updates**: refresh the YouTube Music tab, then check the extension's service worker console
   (`chrome://extensions` → 33rpm Bridge → *service worker*).
+- **Spotify doesn't show up**: check **System Settings → Privacy & Security → Automation → 33rpm → Spotify** is on.
 - **New token**: delete `~/Library/Application Support/33rpm/token` and relaunch the app.
 
 ## Scenes and your artwork
@@ -189,6 +200,7 @@ off the wall into the crate. The crate keeps the last 20 and remembers them acro
 
 Hover over the crate to flip through: move left (newest) to right (oldest), or scroll. **Click** the raised
 sleeve to play that song in your YouTube Music tab (opened in Chrome if the extension isn't connected).
+Spotify sleeves play in Spotify (which comes to the front), from their album, since Spotify doesn't tell 33rpm which playlist a song came from.
 Sleeves saved before version 0.2 of the extension don't know their video, so clicking them opens a search instead.
 A replayed song goes back into the crate at the front, not twice.
 

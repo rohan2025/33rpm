@@ -24,7 +24,7 @@ struct MenuBarContent: View {
             Button("Next Track") { store.send(.next) }
             Button("Previous Track") { store.send(.previous) }
         }
-        .disabled(store.connection != .connected || store.track == nil)
+        .disabled(store.track == nil)
 
         Divider()
 
